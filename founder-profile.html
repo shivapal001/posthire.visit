@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Setup Founder Profile | PostHire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root { --primary-bg:#0a0a0a; --card-bg:rgba(25,25,25,0.6); --text-primary:#ffffff; --text-secondary:#a0a0a0; --border-color:rgba(255,255,255,0.1); }
+        body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--primary-bg); color:var(--text-primary); min-height:100vh; padding:40px 20px; }
+        .container { max-width:800px; margin:0 auto; }
+        .profile-setup { background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:40px; backdrop-filter:blur(10px); }
+        .header { text-align:center; margin-bottom:40px; }
+        .header h1 { font-size:36px; margin-bottom:10px; }
+        .header p { color:var(--text-secondary); }
+        .form-section { margin-bottom:30px; }
+        .form-section h2 { font-size:22px; margin-bottom:20px; display:flex; align-items:center; gap:10px; }
+        .form-group { margin-bottom:20px; }
+        .form-group label { display:block; margin-bottom:8px; font-size:14px; }
+        .form-group input, .form-group select, .form-group textarea { width:100%; padding:12px; background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:8px; color:white; font-size:16px; font-family:inherit; transition:border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline:none; border-color:rgba(255,255,255,0.35); }
+        .form-group textarea { min-height:100px; resize:vertical; }
+        .form-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+        .btn-submit { width:100%; background:white; color:black; padding:14px; border-radius:8px; border:none; font-weight:700; cursor:pointer; font-size:16px; transition:transform 0.2s; display:flex; align-items:center; justify-content:center; gap:8px; }
+        .btn-submit:hover { transform:scale(1.02); }
+        .btn-submit:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+        .back-link { display:inline-flex; align-items:center; gap:8px; color:var(--text-secondary); text-decoration:none; margin-bottom:20px; }
+        .back-link:hover { color:white; }
+        .logo-link { display:flex; align-items:center; gap:8px; font-size:22px; font-weight:700; text-decoration:none; color:white; margin-bottom:30px; }
+        .logo-icon { width:32px; height:32px; background:white; border-radius:8px; display:flex; align-items:center; justify-content:center; color:black; }
+        @media (max-width:768px) { .form-row { grid-template-columns:1fr; } }
+    </style></head>
+<body>
+<div class="container">
+    <a href="index.html" class="logo-link"><div class="logo-icon"><i class="fas fa-handshake"></i></div> PostHire</a>
+    <a href="index.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Home</a>
+
+    <div class="profile-setup">
+        <div class="header">
+            <div style="font-size:48px;margin-bottom:12px;">🚀</div>
+            <h1>Setup Your Founder Profile</h1>
+            <p>Connect with the best creators for your startup</p>
+        </div>
+
+        <form id="founderProfileForm">
+            <div class="form-section">
+                <h2><i class="fas fa-rocket" style="color:#64c8ff;"></i> Startup Information</h2>
+                <div class="form-group">
+                    <label>Startup Name *</label>
+                    <input type="text" id="startupName" required placeholder="e.g., TechStart Inc.">
+                </div>
+                <div class="form-group">
+                    <label>Startup Description *</label>
+                    <textarea id="description" required placeholder="Tell creators what your startup does, your mission, and the kind of collaboration you're looking for..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Industry *</label>
+                        <select id="industry" required>
+                            <option value="">Select Industry</option>
+                            <option>SaaS</option><option>Fintech</option><option>E-commerce</option>
+                            <option>HealthTech</option><option>EdTech</option><option>AI/ML</option>
+                            <option>Consumer</option><option>B2B</option><option>D2C</option><option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Startup Stage</label>
+                        <select id="stage">
+                            <option value="">Select Stage</option>
+                            <option>Idea</option><option>Pre-revenue</option><option>Early Revenue</option>
+                            <option>Growth</option><option>Series A+</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Website</label>
+                        <input type="url" id="website" placeholder="https://yourstartup.com">
+                    </div>
+                    <div class="form-group">
+                        <label>LinkedIn</label>
+                        <input type="url" id="linkedin" placeholder="linkedin.com/company/yourstartup">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-handshake" style="color:#a855f7;"></i> Collaboration Details</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Budget Range *</label>
+                        <select id="budget" required>
+                            <option value="">Select Budget</option>
+                            <option>Under ₹10K</option><option>₹10K-₹25K</option>
+                            <option>₹25K-₹50K</option><option>₹50K-₹1L</option><option>₹1L+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Collaboration Type *</label>
+                        <select id="collabType" required>
+                            <option value="">Select Type</option>
+                            <option>Sponsored Posts</option><option>Product Review</option>
+                            <option>Brand Ambassador</option><option>Content Creation</option>
+                            <option>Long-term Partnership</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Creator Niches You're Looking For</label>
+                    <input type="text" id="lookingFor" placeholder="e.g., Tech, SaaS, Startup, Finance creators">
+                </div>
+                <div class="form-group">
+                    <label>Target Audience</label>
+                    <input type="text" id="targetAudience" placeholder="e.g., Startup founders, developers, 25-35 age group">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <i class="fas fa-check"></i> Complete Profile Setup
+            </button>
+        </form>
+    </div>
+</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+        if (!firebase.apps.length) {
+            firebase.initializeApp({
+                apiKey: "AIzaSyD1ElccdzrwPwKDmGimitEkQEwNMrUeHyE",
+                authDomain: "posthire-81b69.firebaseapp.com",
+                projectId: "posthire-81b69",
+                storageBucket: "posthire-81b69.firebasestorage.app",
+                messagingSenderId: "898539356038",
+                appId: "1:898539356038:web:1f6b9fbbea7ab985333607"
+            });
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+let currentUser = null;
+
+auth.onAuthStateChanged( (user) => {
+    if (!user) { window.location.href = 'index.html'; return; }
+    currentUser = user;
+});
+
+document.getElementById('founderProfileForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    if (!currentUser) { window.location.href = 'index.html'; return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving…';
+
+    const userSnap = await db.collection( 'users', currentUser.uid));
+    const userData = userSnap.exists() ? userSnap.data() : {};
+
+    const founderProfile = {
+        uid: currentUser.uid,
+        userId: currentUser.uid,
+        name: userData.name || currentUser.displayName || '',
+        email: userData.email || currentUser.email,
+        whatsapp: userData.whatsapp || '',
+        startupName: document.getElementById('startupName').value,
+        description: document.getElementById('description').value,
+        industry: document.getElementById('industry').value,
+        stage: document.getElementById('stage').value,
+        website: document.getElementById('website').value,
+        linkedin: document.getElementById('linkedin').value,
+        budget: document.getElementById('budget').value,
+        collabType: document.getElementById('collabType').value,
+        lookingFor: document.getElementById('lookingFor').value,
+        targetAudience: document.getElementById('targetAudience').value,
+        createdAt: new Date().toISOString()
+    };
+
+    try {
+        await db.collection( 'founders', currentUser.uid), founderProfile);
+        await db.collection( 'users', currentUser.uid), { profileComplete: true });
+        alert('✅ Profile created! Let\'s find you some great creators.');
+        window.location.href = 'creators.html';
+    } catch(err) {
+        alert('Error: ' + err.message);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-check"></i> Complete Profile Setup';
+    }
+});
+</script>
+</body>
+</html>

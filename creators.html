@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Creators | PostHire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary-bg: #0a0a0a; --card-bg: rgba(25,25,25,0.6); --text-primary: #ffffff; --text-secondary: #a0a0a0; --border-color: rgba(255,255,255,0.1); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--primary-bg); color: var(--text-primary); min-height: 100vh; }
+        nav { padding: 20px 0; background: rgba(10,10,10,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 100; }
+        .nav-container { display: flex; justify-content: space-between; align-items: center; max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+        .logo { font-size: 24px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .logo i { width: 32px; height: 32px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: black; }
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+        .plan-badge { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; }
+        .plan-badge.free { background: rgba(255,255,255,0.1); color: #aaa; border: 1px solid rgba(255,255,255,0.15); }
+        .plan-badge.starter { background: rgba(100,200,255,0.15); color: #64c8ff; border: 1px solid rgba(100,200,255,0.3); }
+        .plan-badge.pro { background: rgba(255,215,0,0.15); color: #ffd700; border: 1px solid rgba(255,215,0,0.3); }
+        .usage-bar-wrapper { background: rgba(255,255,255,0.04); border-bottom: 1px solid var(--border-color); padding: 12px 20px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; max-width: 100%; }
+        .usage-item { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+        .usage-label { color: var(--text-secondary); }
+        .usage-track { width: 80px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; overflow: hidden; }
+        .usage-fill { height: 100%; border-radius: 2px; background: white; transition: width 0.5s ease; }
+        .usage-fill.warning { background: #ff9f43; }
+        .usage-fill.danger { background: #ff4757; }
+        .usage-count { color: var(--text-primary); font-weight: 600; }
+        .upgrade-link { margin-left: auto; background: linear-gradient(135deg, #ffd700, #ff9f43); color: black; padding: 8px 18px; border-radius: 8px; font-size: 13px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; transition: transform 0.2s; white-space: nowrap; }
+        .upgrade-link:hover { transform: scale(1.05); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 30px 20px 50px; }
+        .page-header { margin-bottom: 28px; }
+        .page-header h1 { font-size: 42px; margin-bottom: 6px; }
+        .page-header p { color: var(--text-secondary); font-size: 17px; }
+        .ai-match-banner { background: linear-gradient(135deg, rgba(130,80,255,0.12), rgba(80,180,255,0.12)); border: 1px solid rgba(130,80,255,0.3); border-radius: 14px; padding: 18px 24px; margin-bottom: 24px; display: flex; align-items: center; gap: 16px; }
+        .ai-match-banner i.ai-icon { font-size: 26px; color: #a855f7; }
+        .ai-match-banner h3 { font-size: 16px; margin-bottom: 3px; }
+        .ai-match-banner p { font-size: 13px; color: var(--text-secondary); }
+        .ai-btn { margin-left: auto; background: linear-gradient(135deg, #a855f7, #6366f1); color: white; padding: 10px 22px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 14px; white-space: nowrap; transition: opacity 0.2s; }
+        .ai-btn:hover { opacity: 0.85; }
+        .ai-match-banner.locked { opacity: 0.5; }
+        .ai-match-banner.locked .ai-btn { cursor: not-allowed; }
+        .filters { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 20px; display: flex; gap: 16px; flex-wrap: wrap; backdrop-filter: blur(10px); }
+        .filter-group { flex: 1; min-width: 160px; }
+        .filter-group label { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 13px; }
+        .filter-group select, .filter-group input { width: 100%; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; color: white; font-size: 14px; }
+        .filter-locked { opacity: 0.45; cursor: pointer; }
+        .lock-badge { font-size: 10px; background: rgba(255,215,0,0.12); color: #ffd700; padding: 2px 7px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.25); }
+        .sort-info { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+        .sort-dot { width: 7px; height: 7px; border-radius: 50%; background: #ffd700; display: inline-block; flex-shrink: 0; }
+        .creators-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px; }
+        .card-wrapper { position: relative; }
+        .creator-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; backdrop-filter: blur(10px); transition: all 0.3s; position: relative; }
+        .creator-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.2); }
+        .creator-card.featured { border-color: #ffd700; background: rgba(255,215,0,0.04); box-shadow: 0 0 28px rgba(255,215,0,0.07); }
+        .creator-card.top-search { border-color: rgba(130,80,255,0.5); background: rgba(130,80,255,0.04); }
+        .creator-card.blurred-card { filter: blur(5px); pointer-events: none; user-select: none; }
+        .featured-badge { position: absolute; top: 12px; right: 12px; background: #ffd700; color: black; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+        .top-badge { position: absolute; top: 12px; right: 12px; background: linear-gradient(135deg, #a855f7, #6366f1); color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+        .creator-header { display: flex; gap: 14px; margin-bottom: 18px; }
+        .creator-photo { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: rgba(255,255,255,0.1); flex-shrink: 0; }
+        .creator-info h3 { font-size: 18px; margin-bottom: 4px; }
+        .creator-niches { display: flex; gap: 5px; flex-wrap: wrap; }
+        .niche-tag { background: rgba(255,255,255,0.1); padding: 3px 9px; border-radius: 10px; font-size: 11px; }
+        .creator-stats { display: flex; gap: 14px; margin-bottom: 12px; font-size: 13px; flex-wrap: wrap; }
+        .stat { display: flex; align-items: center; gap: 5px; color: var(--text-secondary); }
+        .creator-bio { color: var(--text-secondary); font-size: 13px; line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .social-links { display: flex; gap: 8px; margin-bottom: 12px; }
+        .social-link { width: 30px; height: 30px; border-radius: 8px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; text-decoration: none; color: white; font-size: 13px; transition: all 0.2s; }
+        .social-link:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
+        .pricing-info { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; display: flex; align-items: center; gap: 5px; }
+        .btn-collaborate { width: 100%; background: white; color: black; padding: 12px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.2s; font-size: 14px; }
+        .btn-collaborate:hover { transform: scale(1.03); }
+        .btn-collaborate.limit-reached { background: rgba(255,255,255,0.08); color: #777; pointer-events: none; }
+        .blur-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(10,10,10,0.75); border-radius: 16px; backdrop-filter: blur(2px); z-index: 2; padding: 20px; text-align: center; }
+        .blur-overlay i { font-size: 30px; color: #ffd700; }
+        .blur-overlay p { font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+        .blur-overlay button { background: white; color: black; padding: 10px 24px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; font-size: 14px; transition: transform 0.2s; }
+        .blur-overlay button:hover { transform: scale(1.05); }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.open { opacity: 1; pointer-events: all; }
+        .modal { background: #141414; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 40px; max-width: 680px; width: 100%; transform: translateY(20px); transition: transform 0.3s; position: relative; }
+        .modal-overlay.open .modal { transform: translateY(0); }
+        .modal-header { text-align: center; margin-bottom: 30px; }
+        .modal-header h2 { font-size: 26px; margin-bottom: 8px; }
+        .modal-header p { color: var(--text-secondary); font-size: 15px; }
+        .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+        .plan-card { border: 1px solid var(--border-color); border-radius: 14px; padding: 22px 16px; text-align: center; position: relative; transition: border-color 0.3s; }
+        .plan-card.featured-plan { border-color: #64c8ff; background: rgba(100,200,255,0.04); }
+        .plan-card .plan-name { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+        .plan-card .plan-price { font-size: 28px; font-weight: 800; margin-bottom: 3px; }
+        .plan-card .plan-period { font-size: 12px; color: var(--text-secondary); margin-bottom: 16px; }
+        .plan-card ul { list-style: none; text-align: left; font-size: 12px; color: var(--text-secondary); }
+        .plan-card ul li { padding: 4px 0; display: flex; align-items: flex-start; gap: 7px; }
+        .plan-card ul li i { color: #4ade80; margin-top: 2px; flex-shrink: 0; font-size: 11px; }
+        .plan-tag { background: #64c8ff; color: black; font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 10px; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+        .plan-tag.pro-tag { background: #ffd700; }
+        .btn-upgrade { width: 100%; background: white; color: black; padding: 14px; border-radius: 10px; border: none; font-weight: 700; font-size: 16px; cursor: pointer; transition: transform 0.2s; }
+        .btn-upgrade:hover { transform: scale(1.02); }
+        .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; color: var(--text-secondary); font-size: 22px; cursor: pointer; }
+        .modal-close:hover { color: white; }
+        .no-creators { text-align: center; padding: 60px 20px; color: var(--text-secondary); grid-column: 1/-1; }
+        .no-creators i { font-size: 52px; margin-bottom: 16px; display: block; opacity: 0.3; }
+        @media (max-width: 768px) { .creators-grid { grid-template-columns: 1fr; } .filters { flex-direction: column; } .plans-grid { grid-template-columns: 1fr; } .usage-bar-wrapper { gap: 14px; } }
+    </style></head>
+<body>
+<nav>
+    <div class="nav-container">
+        <div class="logo" onclick="window.location.href='index.html'">
+            <i class="fas fa-handshake"></i><span>PostHire</span>
+        </div>
+        <div class="nav-right">
+            <span class="plan-badge free" id="navPlanBadge">FREE</span>
+            <a href="dashboard.html" style="color:white;text-decoration:none;padding:8px 16px;">Dashboard</a>
+        </div>
+    </div>
+</nav>
+
+<div class="usage-bar-wrapper" id="usageBar">
+    <div class="usage-item">
+        <i class="fas fa-eye" style="color:var(--text-secondary);font-size:13px;"></i>
+        <span class="usage-label">Profiles Today:</span>
+        <div class="usage-track"><div class="usage-fill" id="viewFill" style="width:0%"></div></div>
+        <span class="usage-count" id="viewCount">0/10</span>
+    </div>
+    <div class="usage-item">
+        <i class="fas fa-paper-plane" style="color:var(--text-secondary);font-size:13px;"></i>
+        <span class="usage-label">Requests/Month:</span>
+        <div class="usage-track"><div class="usage-fill" id="reqFill" style="width:0%"></div></div>
+        <span class="usage-count" id="reqCount">0/3</span>
+    </div>
+    <button class="upgrade-link" onclick="openUpgradeModal('usage')">⚡ Upgrade Plan</button>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Discover Creators</h1>
+        <p>Find the perfect creators for your startup's collaboration needs</p>
+    </div>
+
+    <div class="ai-match-banner locked" id="aiBanner">
+        <i class="fas fa-robot ai-icon"></i>
+        <div>
+            <h3>AI-Powered Matching <span style="font-size:11px;background:rgba(255,215,0,0.15);color:#ffd700;padding:2px 8px;border-radius:8px;border:1px solid rgba(255,215,0,0.3);font-weight:600;">PRO</span></h3>
+            <p id="aiBannerDesc">Upgrade to Pro to get AI-powered creator recommendations for your startup</p>
+        </div>
+        <button class="ai-btn" id="aiMatchBtn" onclick="handleAiMatch()">🔒 Pro Feature</button>
+    </div>
+
+    <div class="filters">
+        <div class="filter-group">
+            <label>Search by Name</label>
+            <input type="text" id="searchInput" placeholder="Search creators...">
+        </div>
+        <div class="filter-group">
+            <label>Filter by Niche</label>
+            <select id="nicheFilter">
+                <option value="">All Niches</option>
+                <option value="AI">AI</option>
+                <option value="Finance">Finance</option>
+                <option value="Startup">Startup</option>
+                <option value="Tech">Tech</option>
+                <option value="Lifestyle">Lifestyle</option>
+                <option value="Business">Business</option>
+                <option value="Marketing">Marketing</option>
+                <option value="SaaS">SaaS</option>
+                <option value="Education">Education</option>
+                <option value="Health">Health</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Audience Size</label>
+            <select id="audienceFilter">
+                <option value="">All Sizes</option>
+                <option value="1K-10K">1K - 10K</option>
+                <option value="10K-50K">10K - 50K</option>
+                <option value="50K-100K">50K - 100K</option>
+                <option value="100K-500K">100K - 500K</option>
+                <option value="500K+">500K+</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Engagement Rate <span class="lock-badge" id="engageLock"><i class="fas fa-lock"></i> Starter+</span></label>
+            <select id="engagementFilter" class="filter-locked">
+                <option value="">All</option>
+                <option value="high">High (&gt;5%)</option>
+                <option value="medium">Medium (3-5%)</option>
+                <option value="low">Low (&lt;3%)</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Sort By <span class="lock-badge" id="sortLock"><i class="fas fa-lock"></i> Starter+</span></label>
+            <select id="sortFilter" class="filter-locked">
+                <option value="">Default</option>
+                <option value="audience">Audience Size</option>
+                <option value="engagement">Engagement Rate</option>
+                <option value="featured">Featured First</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="sort-info"><span class="sort-dot"></span><span id="sortInfoText">Showing all creators</span></div>
+    <div class="creators-grid" id="creatorsGrid"></div>
+</div>
+
+<!-- Upgrade Modal -->
+<div class="modal-overlay" id="upgradeModal" onclick="handleModalClick(event)">
+    <div class="modal">
+        <button class="modal-close" onclick="closeUpgradeModal()"><i class="fas fa-times"></i></button>
+        <div class="modal-header">
+            <div style="font-size:40px;margin-bottom:12px;">⚡</div>
+            <h2 id="modalTitle">Unlock More Features</h2>
+            <p id="modalDesc">Choose the plan that fits your needs</p>
+        </div>
+        <div class="plans-grid">
+            <div class="plan-card">
+                <div class="plan-name">Basic</div>
+                <div class="plan-price">₹0</div>
+                <div class="plan-period">per month</div>
+                <ul>
+                    <li><i class="fas fa-check"></i> Browse 10 profiles/day</li>
+                    <li><i class="fas fa-check"></i> 3 requests/month</li>
+                    <li><i class="fas fa-check"></i> Basic filters</li>
+                    <li><i class="fas fa-check"></i> Standard support</li>
+                </ul>
+            </div>
+            <div class="plan-card featured-plan">
+                <div class="plan-tag">Most Popular</div>
+                <div class="plan-name" style="color:#64c8ff;">Starter</div>
+                <div class="plan-price">₹299</div>
+                <div class="plan-period">per month</div>
+                <ul>
+                    <li><i class="fas fa-check"></i> Unlimited browsing</li>
+                    <li><i class="fas fa-check"></i> 20 requests/month</li>
+                    <li><i class="fas fa-check"></i> Advanced filters</li>
+                    <li><i class="fas fa-check"></i> Priority listing</li>
+                    <li><i class="fas fa-check"></i> Collab dashboard</li>
+                    <li><i class="fas fa-check"></i> No ads</li>
+                </ul>
+            </div>
+            <div class="plan-card">
+                <div class="plan-tag pro-tag">For Growth</div>
+                <div class="plan-name" style="color:#ffd700;">Pro</div>
+                <div class="plan-price">₹599</div>
+                <div class="plan-period">per month</div>
+                <ul>
+                    <li><i class="fas fa-check"></i> Unlimited everything</li>
+                    <li><i class="fas fa-check"></i> AI-powered matching</li>
+                    <li><i class="fas fa-check"></i> Featured profile badge</li>
+                    <li><i class="fas fa-check"></i> Top search placement</li>
+                    <li><i class="fas fa-check"></i> Performance insights</li>
+                    <li><i class="fas fa-check"></i> Priority support</li>
+                </ul>
+            </div>
+        </div>
+        <button class="btn-upgrade" onclick="simulateUpgrade()">Upgrade Now →</button>
+        <p style="text-align:center;font-size:13px;color:var(--text-secondary);margin-top:12px;">Cancel anytime · No hidden fees</p>
+    </div>
+</div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+    if (!firebase.apps.length) {
+        firebase.initializeApp({
+            apiKey: "AIzaSyD1ElccdzrwPwKDmGimitEkQEwNMrUeHyE",
+            authDomain: "posthire-81b69.firebaseapp.com",
+            projectId: "posthire-81b69",
+            storageBucket: "posthire-81b69.firebasestorage.app",
+            messagingSenderId: "898539356038",
+            appId: "1:898539356038:web:1f6b9fbbea7ab985333607"
+        });
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const PLANS = {
+        free:    { name:'FREE',    profileLimit:10,       requestLimit:3,        advancedFilters:false, aiMatching:false, priorityListing:false },
+        starter: { name:'STARTER', profileLimit:Infinity, requestLimit:20,       advancedFilters:true,  aiMatching:false, priorityListing:true  },
+        pro:     { name:'PRO',     profileLimit:Infinity, requestLimit:Infinity, advancedFilters:true,  aiMatching:true,  priorityListing:true  }
+    };
+
+    let userData = { plan:'free' }, currentUser = null, allCreators = [];
+
+    auth.onAuthStateChanged(async (user) => {
+        currentUser = user;
+        if (user) {
+            const snap = await db.collection('users').doc(user.uid).get();
+            if (snap.exists) userData = snap.data();
+        }
+        initUI();
+        loadCreators();
+    });
+
+    function getPlanKey() { return userData.plan || 'free'; }
+    function getPlan() { return PLANS[getPlanKey()] || PLANS.free; }
+
+    function getUsage(type) {
+        const key = type==='views' ? 'usage_views_'+new Date().toDateString() : 'usage_reqs_'+new Date().toISOString().slice(0,7);
+        return parseInt(localStorage.getItem(key)||'0');
+    }
+    function incUsage(type) {
+        const key = type==='views' ? 'usage_views_'+new Date().toDateString() : 'usage_reqs_'+new Date().toISOString().slice(0,7);
+        localStorage.setItem(key, (getUsage(type)+1).toString());
+    }
+
+    function initUI() {
+        const plan = getPlan(), planKey = getPlanKey();
+        const badge = document.getElementById('navPlanBadge');
+        badge.textContent = plan.name; badge.className = 'plan-badge ' + planKey;
+
+        if (planKey !== 'free') {
+            document.getElementById('usageBar').style.display = 'none';
+        } else {
+            const v = getUsage('views'), r = getUsage('requests');
+            const vp = Math.min((v/10)*100,100), rp = Math.min((r/3)*100,100);
+            document.getElementById('viewFill').style.width = vp+'%';
+            document.getElementById('viewFill').className = 'usage-fill'+(vp>=100?' danger':vp>=60?' warning':'');
+            document.getElementById('reqFill').style.width = rp+'%';
+            document.getElementById('reqFill').className = 'usage-fill'+(rp>=100?' danger':rp>=60?' warning':'');
+            document.getElementById('viewCount').textContent = v+'/10';
+            document.getElementById('reqCount').textContent = r+'/3';
+        }
+
+        if (plan.advancedFilters) {
+            document.getElementById('engageLock').style.display = 'none';
+            document.getElementById('sortLock').style.display = 'none';
+            document.getElementById('engagementFilter').classList.remove('filter-locked');
+            document.getElementById('sortFilter').classList.remove('filter-locked');
+            document.getElementById('engagementFilter').onchange = filterCreators;
+            document.getElementById('sortFilter').onchange = filterCreators;
+        } else {
+            document.getElementById('engagementFilter').onclick = () => openUpgradeModal('filters');
+            document.getElementById('sortFilter').onclick = () => openUpgradeModal('filters');
+        }
+
+        const aiBanner = document.getElementById('aiBanner');
+        if (plan.aiMatching) {
+            aiBanner.classList.remove('locked');
+            document.getElementById('aiBannerDesc').textContent = 'AI-powered creator recommendations tailored to your startup';
+            const btn = document.getElementById('aiMatchBtn');
+            btn.textContent = '✨ Find My Best Matches'; btn.onclick = handleAiMatch;
+        }
+        document.getElementById('sortInfoText').textContent = plan.priorityListing
+            ? 'Featured & verified creators shown first · Priority listing active'
+            : 'Upgrade to Starter to see featured creators first';
+    }
+
+    // Load from Firestore, fallback to samples
+    async function loadCreators() {
+        try {
+            const snap = await db.collection('creators').get();
+            allCreators = snap.empty ? [] : snap.docs.map(d => ({ id:d.id, ...d.data() }));
+        } catch(e) {
+            allCreators = [];
+        }
+        displayCreators(allCreators);
+    }
+
+    function getSamples() { return []; }
+
+    function sortCreators(list) {
+        const plan = getPlan(), sortVal = document.getElementById('sortFilter').value;
+        if (plan.priorityListing && !sortVal) return [...list].sort((a,b)=>(b.topSearch-a.topSearch)||(b.featured-a.featured));
+        if (sortVal==='audience') { const o=['500K+','100K-500K','50K-100K','10K-50K','1K-10K']; return [...list].sort((a,b)=>o.indexOf(a.audienceSize)-o.indexOf(b.audienceSize)); }
+        if (sortVal==='engagement') return [...list].sort((a,b)=>(b.engagementValue||0)-(a.engagementValue||0));
+        if (sortVal==='featured') return [...list].sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
+        return list;
+    }
+
+    function displayCreators(list) {
+        const grid = document.getElementById('creatorsGrid');
+        const plan = getPlan(), planKey = getPlanKey();
+        const views = getUsage('views'), reqs = getUsage('requests');
+        if (!list.length) { grid.innerHTML='<div class="no-creators"><i class="fas fa-users"></i><h3>No creators found</h3><p>Try adjusting your filters</p></div>'; return; }
+        const sorted = sortCreators(list);
+        grid.innerHTML = sorted.map((c,i) => {
+            const isBlurred = planKey==='free' && i>=10;
+            const reqLimitHit = planKey==='free'?reqs>=3:planKey==='starter'?reqs>=20:false;
+            const badge = (c.topSearch&&plan.priorityListing)?`<div class="top-badge"><i class="fas fa-crown"></i> Top Pick</div>`:c.featured?`<div class="featured-badge"><i class="fas fa-star"></i> FEATURED</div>`:'';
+            return `<div class="card-wrapper">
+            <div class="creator-card ${c.featured?'featured':''} ${c.topSearch&&plan.priorityListing?'top-search':''} ${isBlurred?'blurred-card':''}">
+                ${badge}
+                <div class="creator-header">
+                    <img src="${c.profilePhoto}" alt="${c.name}" class="creator-photo" onerror="this.src='https://via.placeholder.com/76'">
+                    <div class="creator-info"><h3>${c.name}</h3><div class="creator-niches">${(c.niches||[]).map(n=>`<span class="niche-tag">${n}</span>`).join('')}</div></div>
+                </div>
+                <div class="creator-stats">
+                    <div class="stat"><i class="fas fa-users"></i><span>${c.audienceSize||'—'}</span></div>
+                    ${c.engagementRate?`<div class="stat"><i class="fas fa-chart-line"></i><span>${c.engagementRate} ER</span></div>`:''}
+                </div>
+                <p class="creator-bio">${c.bio}</p>
+                ${c.pastCollabs&&c.pastCollabs.length?`<div class="stat" style="margin-bottom:10px;font-size:12px;"><i class="fas fa-briefcase"></i><span>Worked with: ${c.pastCollabs.slice(0,2).join(', ')}</span></div>`:''}
+                <div class="social-links">
+                    ${c.instagram?`<a href="https://instagram.com/${c.instagram.replace('@','')}" target="_blank" class="social-link"><i class="fab fa-instagram"></i></a>`:''}
+                    ${c.youtube?`<a href="https://youtube.com/${c.youtube}" target="_blank" class="social-link"><i class="fab fa-youtube"></i></a>`:''}
+                    ${c.linkedin?`<a href="${c.linkedin}" target="_blank" class="social-link"><i class="fab fa-linkedin"></i></a>`:''}
+                    ${c.twitter?`<a href="https://twitter.com/${c.twitter.replace('@','')}" target="_blank" class="social-link"><i class="fab fa-twitter"></i></a>`:''}
+                </div>
+                ${c.pricing?`<div class="pricing-info"><i class="fas fa-tag"></i>${c.pricing}</div>`:''}
+                <button class="btn-collaborate ${reqLimitHit?'limit-reached':''}" onclick="handleCollab('${c.whatsapp}','${c.name}',${reqLimitHit})">
+                    <i class="${reqLimitHit?'fas fa-lock':'fab fa-whatsapp'}"></i> ${reqLimitHit?'Request Limit Reached':'Collaborate on WhatsApp'}
+                </button>
+            </div>
+            ${isBlurred?`<div class="blur-overlay"><i class="fas fa-lock"></i><p>10 profiles viewed today.<br>Upgrade for unlimited access.</p><button onclick="openUpgradeModal('limit')">Upgrade Plan</button></div>`:''}
+            </div>`;
+        }).join('');
+    }
+
+    function handleCollab(whatsapp, name, limitReached) {
+        if (limitReached) { openUpgradeModal('requests'); return; }
+        if (getPlanKey()==='free') { incUsage('requests'); initUI(); }
+        window.open('https://wa.me/'+whatsapp.replace(/\D/g,'')+'?text=Hi '+name+', I found you on PostHire and would love to collaborate!', '_blank');
+    }
+
+    function handleAiMatch() {
+        if (!getPlan().aiMatching) { openUpgradeModal('ai'); return; }
+        alert('🤖 AI Analysis Complete!\n\nBest matches for your startup:\n1. Sarah Digital — Tech/SaaS (98%)\n2. Dev Patel — Startup (94%)\n3. Arjun Kapoor — Marketing (91%)');
+    }
+
+    function filterCreators() {
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const niche = document.getElementById('nicheFilter').value;
+        const audience = document.getElementById('audienceFilter').value;
+        const plan = getPlan();
+        const eng = plan.advancedFilters ? document.getElementById('engagementFilter').value : '';
+        let filtered = allCreators.filter(c => {
+            if (search && !c.name.toLowerCase().includes(search) && !c.bio.toLowerCase().includes(search)) return false;
+            if (niche && !(c.niches||[]).includes(niche)) return false;
+            if (audience && c.audienceSize !== audience) return false;
+            if (eng) { const er=c.engagementValue||0; if(eng==='high'&&er<=5)return false; if(eng==='medium'&&(er<3||er>5))return false; if(eng==='low'&&er>=3)return false; }
+            return true;
+        });
+        displayCreators(filtered);
+    }
+
+    const MODAL_MSGS = {
+        limit:    { title:'🔒 Daily View Limit Reached', desc:"10 profiles viewed today. Upgrade for unlimited." },
+        requests: { title:'📩 Request Limit Reached',    desc:"All requests used. Upgrade for more." },
+        filters:  { title:'🎛️ Unlock Advanced Filters', desc:'Engagement rate filter & sort with Starter+.' },
+        ai:       { title:'🤖 AI-Powered Matching',      desc:'Smart recommendations. Pro only.' },
+        usage:    { title:'⚡ Upgrade Your Plan',         desc:'Remove limits and unlock all features.' }
+    };
+    function openUpgradeModal(reason) {
+        const c = MODAL_MSGS[reason]||MODAL_MSGS.usage;
+        document.getElementById('modalTitle').textContent = c.title;
+        document.getElementById('modalDesc').textContent = c.desc;
+        document.getElementById('upgradeModal').classList.add('open');
+    }
+    function closeUpgradeModal() { document.getElementById('upgradeModal').classList.remove('open'); }
+    function handleModalClick(e) { if(e.target===document.getElementById('upgradeModal'))closeUpgradeModal(); }
+
+    document.getElementById('upgradeModal').querySelector('.btn-upgrade').addEventListener('click', async () => {
+        if (!currentUser) { window.location.href='index.html'; return; }
+        const cycle = {free:'starter',starter:'pro',pro:'free'};
+        const newPlan = cycle[userData.plan||'free'];
+        try {
+            await db.collection('users').doc(currentUser.uid).update({ plan: newPlan });
+            userData.plan = newPlan;
+            closeUpgradeModal();
+            initUI(); displayCreators(allCreators);
+            alert({starter:'✅ Upgraded to Starter!',pro:'✅ Upgraded to Pro!',free:'ℹ️ Plan reset to Free.'}[newPlan]);
+        } catch(e) { alert('Error: '+e.message); }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', filterCreators);
+    document.getElementById('nicheFilter').addEventListener('change', filterCreators);
+    document.getElementById('audienceFilter').addEventListener('change', filterCreators);
+    </script>
+</body>
+</html>

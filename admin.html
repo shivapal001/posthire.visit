@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | PostHire</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root { --primary-bg:#0a0a0a; --card-bg:rgba(25,25,25,0.6); --text-primary:#fff; --text-secondary:#a0a0a0; --border-color:rgba(255,255,255,0.1); }
+        body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--primary-bg); color:var(--text-primary); min-height:100vh; }
+        nav { padding:16px 0; background:rgba(10,10,10,0.95); border-bottom:1px solid var(--border-color); position:sticky; top:0; z-index:100; }
+        .nav-inner { max-width:1400px; margin:0 auto; padding:0 24px; display:flex; align-items:center; justify-content:space-between; }
+        .logo { font-size:20px; font-weight:700; display:flex; align-items:center; gap:8px; }
+        .logo-icon { width:30px; height:30px; background:white; border-radius:7px; display:flex; align-items:center; justify-content:center; color:black; font-size:13px; }
+        .admin-badge { background:rgba(220,38,38,0.2); color:#f87171; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:700; border:1px solid rgba(220,38,38,0.3); }
+        .container { max-width:1400px; margin:0 auto; padding:36px 24px; }
+        .page-header { margin-bottom:36px; }
+        .page-header h1 { font-size:36px; margin-bottom:6px; }
+        .page-header p { color:var(--text-secondary); }
+        .loading { text-align:center; padding:60px; color:var(--text-secondary); }
+        .loading i { font-size:36px; margin-bottom:12px; display:block; animation:spin 1s linear infinite; }
+        @keyframes spin { to { transform:rotate(360deg); } }
+        .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:18px; margin-bottom:32px; }
+        .stat-card { background:var(--card-bg); border:1px solid var(--border-color); border-radius:14px; padding:22px; backdrop-filter:blur(10px); }
+        .stat-card h3 { color:var(--text-secondary); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+        .stat-card .value { font-size:32px; font-weight:800; }
+        .stat-card.red { border-color:rgba(239,68,68,0.25); background:rgba(239,68,68,0.04); }
+        .stat-card.green { border-color:rgba(74,222,128,0.25); background:rgba(74,222,128,0.04); }
+        .stat-card.blue { border-color:rgba(100,200,255,0.25); background:rgba(100,200,255,0.04); }
+        .stat-card.yellow { border-color:rgba(255,215,0,0.25); background:rgba(255,215,0,0.04); }
+        .section { background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:28px; margin-bottom:24px; backdrop-filter:blur(10px); overflow-x:auto; }
+        .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; flex-wrap:wrap; gap:12px; }
+        .section-header h2 { font-size:20px; display:flex; align-items:center; gap:10px; }
+        .search-box { background:rgba(255,255,255,0.05); border:1px solid var(--border-color); border-radius:8px; padding:8px 14px; color:white; font-size:14px; width:220px; }
+        table { width:100%; border-collapse:collapse; min-width:600px; }
+        th { color:var(--text-secondary); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border-color); white-space:nowrap; }
+        td { padding:12px 14px; border-bottom:1px solid rgba(255,255,255,0.04); font-size:14px; }
+        tr:last-child td { border-bottom:none; }
+        tr:hover td { background:rgba(255,255,255,0.02); }
+        .badge { padding:3px 10px; border-radius:10px; font-size:11px; font-weight:600; display:inline-block; }
+        .badge-creator { background:rgba(168,85,247,0.2); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+        .badge-founder { background:rgba(100,200,255,0.15); color:#64c8ff; border:1px solid rgba(100,200,255,0.3); }
+        .badge-free { background:rgba(255,255,255,0.08); color:#aaa; }
+        .badge-starter { background:rgba(100,200,255,0.15); color:#64c8ff; }
+        .badge-pro { background:rgba(255,215,0,0.15); color:#ffd700; border:1px solid rgba(255,215,0,0.3); }
+        .badge-yes { background:rgba(74,222,128,0.15); color:#4ade80; }
+        .badge-no { background:rgba(255,255,255,0.06); color:#666; }
+        .avatar { width:34px; height:34px; border-radius:8px; object-fit:cover; background:rgba(255,255,255,0.1); display:inline-flex; align-items:center; justify-content:center; font-size:13px; vertical-align:middle; margin-right:8px; }
+        .btn { padding:6px 14px; border-radius:6px; border:none; cursor:pointer; font-size:12px; font-weight:600; transition:all 0.2s; }
+        .btn-danger { background:rgba(239,68,68,0.15); color:#f87171; border:1px solid rgba(239,68,68,0.3); }
+        .btn-danger:hover { background:rgba(239,68,68,0.25); }
+        .btn-success { background:rgba(74,222,128,0.15); color:#4ade80; border:1px solid rgba(74,222,128,0.3); }
+        .btn-success:hover { background:rgba(74,222,128,0.25); }
+        .btn-star { background:rgba(255,215,0,0.15); color:#ffd700; border:1px solid rgba(255,215,0,0.3); }
+        .btn-star:hover { background:rgba(255,215,0,0.25); }
+        .btn-primary { background:white; color:black; padding:10px 22px; border-radius:8px; font-size:14px; }
+        .btn-primary:hover { opacity:0.9; }
+        .actions-bar { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px; }
+        .empty-row td { text-align:center; color:var(--text-secondary); padding:40px; }
+        .plan-edit { background:transparent; border:none; color:white; font-size:13px; cursor:pointer; padding:3px 8px; border-radius:6px; border:1px solid var(--border-color); }
+        @media (max-width:768px) { .stats { grid-template-columns:1fr 1fr; } }
+    </style></head>
+<body>
+<nav>
+    <div class="nav-inner">
+        <div class="logo">
+            <div class="logo-icon"><i class="fas fa-handshake"></i></div>
+            PostHire
+        </div>
+        <span class="admin-badge"><i class="fas fa-shield-alt"></i> Admin Panel</span>
+        <a href="index.html" style="color:var(--text-secondary);text-decoration:none;font-size:14px;">← Back to Site</a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Admin Panel</h1>
+        <p style="color:var(--text-secondary);">Manage PostHire platform — users, creators, and plans</p>
+    </div>
+
+    <div id="mainContent">
+        <div class="loading"><i class="fas fa-circle-notch"></i><p>Loading data from Firebase…</p></div>
+    </div>
+</div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+        if (!firebase.apps.length) {
+            firebase.initializeApp({
+                apiKey: "AIzaSyD1ElccdzrwPwKDmGimitEkQEwNMrUeHyE",
+                authDomain: "posthire-81b69.firebaseapp.com",
+                projectId: "posthire-81b69",
+                storageBucket: "posthire-81b69.firebasestorage.app",
+                messagingSenderId: "898539356038",
+                appId: "1:898539356038:web:1f6b9fbbea7ab985333607"
+            });
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+let allUsers = [], allCreators = [], allFounders = [];
+
+// Sample creators to seed Firestore if empty
+const SAMPLE_CREATORS = [
+    { uid:'sample1', userId:'sample1', name:'Sarah Digital', profilePhoto:'https://i.pravatar.cc/150?img=1', bio:'Tech content creator specializing in SaaS and startup growth. Helped 50+ startups reach their target audience.', niches:['Tech','SaaS','Startup'], instagram:'@sarahdigital', youtube:'@sarahtech', linkedin:'linkedin.com/in/sarahdigital', audienceSize:'100K-500K', engagementRate:'5.2%', engagementValue:5.2, pastCollabs:['Notion','Linear','Vercel'], pricing:'Starting from ₹15,000', whatsapp:'+919876543210', featured:true, topSearch:true, createdAt:new Date().toISOString() },
+    { uid:'sample2', userId:'sample2', name:'Rahul Sharma', profilePhoto:'https://i.pravatar.cc/150?img=12', bio:'Finance and business content creator. Making complex financial concepts simple for entrepreneurs.', niches:['Finance','Business','Startup'], instagram:'@rahul_finance', youtube:'@rahulfinance', audienceSize:'50K-100K', engagementRate:'6.8%', engagementValue:6.8, pastCollabs:['Zerodha','Groww','CRED'], pricing:'Starting from ₹10,000', whatsapp:'+919876543211', featured:false, topSearch:false, createdAt:new Date().toISOString() },
+    { uid:'sample3', userId:'sample3', name:'Priya Mehta', profilePhoto:'https://i.pravatar.cc/150?img=5', bio:'AI & Tech educator creating content about latest AI trends, tools, and their business applications.', niches:['AI','Tech','Education'], instagram:'@priya_ai', linkedin:'linkedin.com/in/priyamehta', twitter:'@priya_ai', audienceSize:'10K-50K', engagementRate:'7.5%', engagementValue:7.5, pastCollabs:['OpenAI Community','Microsoft Startups'], pricing:'Starting from ₹8,000', whatsapp:'+919876543212', featured:false, topSearch:false, createdAt:new Date().toISOString() },
+    { uid:'sample4', userId:'sample4', name:'Arjun Kapoor', profilePhoto:'https://i.pravatar.cc/150?img=8', bio:'Marketing strategist turned content creator. Helping D2C and SaaS brands grow organically.', niches:['Marketing','SaaS','Business'], instagram:'@arjunmarketing', youtube:'@arjungrowth', audienceSize:'50K-100K', engagementRate:'4.1%', engagementValue:4.1, pastCollabs:['Shopify','HubSpot'], pricing:'Starting from ₹12,000', whatsapp:'+919876543213', featured:false, topSearch:false, createdAt:new Date().toISOString() },
+    { uid:'sample5', userId:'sample5', name:'Neha Singh', profilePhoto:'https://i.pravatar.cc/150?img=9', bio:'Health and wellness creator helping startups in health space tell their story authentically.', niches:['Health','Lifestyle','Education'], instagram:'@neha_wellness', youtube:'@nehawellness', audienceSize:'10K-50K', engagementRate:'8.3%', engagementValue:8.3, pastCollabs:['HealthifyMe','CureFit'], pricing:'Starting from ₹6,000', whatsapp:'+919876543214', featured:false, topSearch:false, createdAt:new Date().toISOString() },
+    { uid:'sample6', userId:'sample6', name:'Dev Patel', profilePhoto:'https://i.pravatar.cc/150?img=15', bio:'Startup ecosystem creator covering founder stories, funding news, and product launches.', niches:['Startup','Business','Finance'], instagram:'@devpatel_startup', youtube:'@devstartup', audienceSize:'500K+', engagementRate:'3.2%', engagementValue:3.2, pastCollabs:['Y Combinator','Sequoia','Razorpay'], pricing:'Starting from ₹50,000', whatsapp:'+919876543215', featured:true, topSearch:true, createdAt:new Date().toISOString() }
+];
+
+async function loadAllData() {
+    // Load users
+    const usersSnap = await db.collection( 'users'));
+    allUsers = usersSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+    // Load creators
+    const creatorsSnap = await db.collection( 'creators'));
+    if (creatorsSnap.empty) {
+        // Seed sample creators into Firestore
+        for (const c of SAMPLE_CREATORS) {
+            await db.collection( 'creators', c.uid), c);
+        }
+        allCreators = SAMPLE_CREATORS;
+    } else {
+        allCreators = creatorsSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+    }
+
+    // Load founders
+    const foundersSnap = await db.collection( 'founders'));
+    allFounders = foundersSnap.docs.map(d => ({ id:d.id, ...d.data() }));
+
+    renderAll();
+}
+
+function renderAll() {
+    const featured = allCreators.filter(c => c.featured).length;
+    const proUsers = allUsers.filter(u => u.plan === 'pro').length;
+    const starterUsers = allUsers.filter(u => u.plan === 'starter').length;
+
+    document.getElementById('mainContent').innerHTML = `
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card blue">
+                <h3><i class="fas fa-users"></i> Total Users</h3>
+                <div class="value">${allUsers.length}</div>
+            </div>
+            <div class="stat-card green">
+                <h3><i class="fas fa-video"></i> Creators</h3>
+                <div class="value">${allCreators.length}</div>
+            </div>
+            <div class="stat-card">
+                <h3><i class="fas fa-rocket"></i> Founders</h3>
+                <div class="value">${allFounders.length}</div>
+            </div>
+            <div class="stat-card yellow">
+                <h3><i class="fas fa-star"></i> Featured</h3>
+                <div class="value">${featured}</div>
+            </div>
+            <div class="stat-card yellow">
+                <h3><i class="fas fa-crown"></i> Pro Users</h3>
+                <div class="value">${proUsers}</div>
+            </div>
+            <div class="stat-card blue">
+                <h3><i class="fas fa-bolt"></i> Starter Users</h3>
+                <div class="value">${starterUsers}</div>
+            </div>
+        </div>
+
+        <!-- Creators Table -->
+        <div class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-video" style="color:#a855f7;"></i> Creator Profiles (${allCreators.length})</h2>
+                <input class="search-box" id="creatorSearch" placeholder="Search creators…" oninput="filterTable('creatorSearch','creatorsBody')">
+            </div>
+            <table>
+                <thead><tr>
+                    <th>Creator</th><th>Niches</th><th>Audience</th><th>Engagement</th><th>Featured</th><th>Top Pick</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="creatorsBody">
+                    ${allCreators.map(c => `
+                    <tr data-search="${c.name.toLowerCase()} ${(c.niches||[]).join(' ').toLowerCase()}">
+                        <td>
+                            <img src="${c.profilePhoto||''}" class="avatar" onerror="this.innerHTML='👤';this.style.fontSize='18px'">
+                            <strong>${c.name}</strong><br>
+                            <span style="font-size:12px;color:var(--text-secondary);">${c.pricing||''}</span>
+                        </td>
+                        <td>${(c.niches||[]).map(n=>`<span class="badge badge-creator" style="margin-right:3px;margin-bottom:3px;">${n}</span>`).join('')}</td>
+                        <td>${c.audienceSize||'—'}</td>
+                        <td>${c.engagementRate||'—'}</td>
+                        <td><span class="badge ${c.featured?'badge-yes':'badge-no'}">${c.featured?'YES':'NO'}</span></td>
+                        <td><span class="badge ${c.topSearch?'badge-yes':'badge-no'}">${c.topSearch?'YES':'NO'}</span></td>
+                        <td>
+                            <button class="btn btn-star" onclick="toggleField('creators','${c.id||c.uid}','featured',${!c.featured},this)" style="margin-right:5px;">
+                                ${c.featured?'Unfeature':'⭐ Feature'}
+                            </button>
+                            <button class="btn btn-success" onclick="toggleField('creators','${c.id||c.uid}','topSearch',${!c.topSearch},this)" style="margin-right:5px;">
+                                ${c.topSearch?'Remove Top':'👑 Top Pick'}
+                            </button>
+                            <button class="btn btn-danger" onclick="deleteEntry('creators','${c.id||c.uid}',this)">Delete</button>
+                        </td>
+                    </tr>`).join('') || '<tr class="empty-row"><td colspan="7">No creators yet</td></tr>'}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Users Table -->
+        <div class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-users" style="color:#64c8ff;"></i> All Users (${allUsers.length})</h2>
+                <input class="search-box" id="userSearch" placeholder="Search users…" oninput="filterTable('userSearch','usersBody')">
+            </div>
+            <table>
+                <thead><tr>
+                    <th>Name</th><th>Email</th><th>Type</th><th>Plan</th><th>Joined</th><th>Actions</th>
+                </tr></thead>
+                <tbody id="usersBody">
+                    ${allUsers.map(u => `
+                    <tr data-search="${u.name?.toLowerCase()} ${u.email?.toLowerCase()}">
+                        <td><strong>${u.name||'—'}</strong></td>
+                        <td style="color:var(--text-secondary);">${u.email||'—'}</td>
+                        <td><span class="badge ${u.userType==='creator'?'badge-creator':'badge-founder'}">${u.userType||'—'}</span></td>
+                        <td>
+                            <select class="plan-edit" onchange="changePlan('${u.id}',this.value)">
+                                <option ${u.plan==='free'?'selected':''} value="free">FREE</option>
+                                <option ${u.plan==='starter'?'selected':''} value="starter">STARTER</option>
+                                <option ${u.plan==='pro'?'selected':''} value="pro">PRO</option>
+                            </select>
+                        </td>
+                        <td style="color:var(--text-secondary);">${u.createdAt?new Date(u.createdAt).toLocaleDateString('en-IN'):'—'}</td>
+                        <td><button class="btn btn-danger" onclick="deleteEntry('users','${u.id}',this)">Delete</button></td>
+                    </tr>`).join('') || '<tr class="empty-row"><td colspan="6">No users yet</td></tr>'}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Founders Table -->
+        <div class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-rocket" style="color:#ff9f43;"></i> Founder Profiles (${allFounders.length})</h2>
+            </div>
+            <table>
+                <thead><tr>
+                    <th>Name</th><th>Startup</th><th>Industry</th><th>Budget</th><th>Collab Type</th><th>Actions</th>
+                </tr></thead>
+                <tbody>
+                    ${allFounders.map(f => `
+                    <tr>
+                        <td><strong>${f.name||'—'}</strong><br><span style="font-size:12px;color:var(--text-secondary);">${f.email||''}</span></td>
+                        <td>${f.startupName||'—'}${f.website?`<br><a href="${f.website}" target="_blank" style="color:var(--text-secondary);font-size:12px;">${f.website}</a>`:''}</td>
+                        <td>${f.industry||'—'}</td>
+                        <td>${f.budget||'—'}</td>
+                        <td>${f.collabType||'—'}</td>
+                        <td><button class="btn btn-danger" onclick="deleteEntry('founders','${f.id}',this)">Delete</button></td>
+                    </tr>`).join('') || '<tr class="empty-row"><td colspan="6">No founders yet</td></tr>'}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Admin Actions -->
+        <div class="section">
+            <h2 style="margin-bottom:16px;"><i class="fas fa-tools" style="color:#ff4757;"></i> Admin Actions</h2>
+            <div class="actions-bar">
+                <button class="btn btn-primary" onclick="seedCreators()">🌱 Re-seed Sample Creators</button>
+                <button class="btn btn-primary" onclick="exportData()">📥 Export JSON</button>
+                <a href="index.html" class="btn btn-primary">← Back to Home</a>
+            </div>
+        </div>
+    `;
+}
+
+window.toggleField = async function(collectionName, docId, field, newValue, btn) {
+    try {
+        await db.collection( collectionName, docId), { [field]: newValue });
+        const idx = allCreators.findIndex(c => (c.id||c.uid) === docId);
+        if (idx > -1) allCreators[idx][field] = newValue;
+        renderAll();
+    } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.changePlan = async function(uid, plan) {
+    try {
+        await db.collection( 'users', uid), { plan });
+        const u = allUsers.find(u => u.id === uid);
+        if (u) u.plan = plan;
+    } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.deleteEntry = async function(collectionName, docId, btn) {
+    if (!confirm('Delete this entry? This cannot be undone.')) return;
+    try {
+        await db.collection( collectionName, docId));
+        if (collectionName === 'creators') allCreators = allCreators.filter(c => (c.id||c.uid) !== docId);
+        if (collectionName === 'users') allUsers = allUsers.filter(u => u.id !== docId);
+        if (collectionName === 'founders') allFounders = allFounders.filter(f => f.id !== docId);
+        renderAll();
+    } catch(e) { alert('Error: ' + e.message); }
+};
+
+window.filterTable = function(inputId, tbodyId) {
+    const val = document.getElementById(inputId).value.toLowerCase();
+    document.querySelectorAll(`#${tbodyId} tr[data-search]`).forEach(row => {
+        row.style.display = row.dataset.search.includes(val) ? '' : 'none';
+    });
+};
+
+window.seedCreators = async function() {
+    if (!confirm('Add sample creators to Firestore?')) return;
+    for (const c of SAMPLE_CREATORS) {
+        await db.collection( 'creators', c.uid), c);
+    }
+    alert('✅ Sample creators added!');
+    await loadAllData();
+};
+
+window.exportData = function() {
+    const data = { users: allUsers, creators: allCreators, founders: allFounders, exportedAt: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download:`posthire-${Date.now()}.json` });
+    a.click();
+};
+
+// Auth check + load
+auth.onAuthStateChanged( async (user) => {
+    if (!user) { window.location.href = 'index.html'; return; }
+    try {
+        await loadAllData();
+    } catch(e) {
+        document.getElementById('mainContent').innerHTML = `<div style="text-align:center;padding:60px;color:#f87171;"><i class="fas fa-exclamation-triangle" style="font-size:36px;margin-bottom:16px;display:block;"></i><h3>Firebase Error</h3><p style="margin-top:8px;">${e.message}</p><p style="color:var(--text-secondary);margin-top:8px;">Make sure Firestore is enabled in your Firebase console.</p></div>`;
+    }
+});
+</script>
+</body>
+</html>
